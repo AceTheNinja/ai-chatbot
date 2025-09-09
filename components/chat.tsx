@@ -1,27 +1,27 @@
 'use client';
 
-import { DefaultChatTransport, type LanguageModelUsage } from 'ai';
-import { useChat } from '@ai-sdk/react';
-import { useEffect, useState } from 'react';
-import useSWR, { useSWRConfig } from 'swr';
 import { ChatHeader } from '@/components/chat-header';
-import type { Vote } from '@/lib/db/schema';
-import { fetcher, fetchWithErrorHandlers, generateUUID } from '@/lib/utils';
-import { Artifact } from './artifact';
-import { MultimodalInput } from './multimodal-input';
-import { Messages } from './messages';
-import type { VisibilityType } from './visibility-selector';
 import { useArtifactSelector } from '@/hooks/use-artifact';
-import { unstable_serialize } from 'swr/infinite';
-import { getChatHistoryPaginationKey } from './sidebar-history';
-import { toast } from './toast';
-import type { Session } from 'next-auth';
-import { useSearchParams } from 'next/navigation';
-import { useChatVisibility } from '@/hooks/use-chat-visibility';
 import { useAutoResume } from '@/hooks/use-auto-resume';
+import { useChatVisibility } from '@/hooks/use-chat-visibility';
+import type { Vote } from '@/lib/db/schema';
 import { ChatSDKError } from '@/lib/errors';
 import type { Attachment, ChatMessage } from '@/lib/types';
+import { fetcher, fetchWithErrorHandlers, generateUUID } from '@/lib/utils';
+import { useChat } from '@ai-sdk/react';
+import type { Session } from '@supabase/supabase-js';
+import { DefaultChatTransport, type LanguageModelUsage } from 'ai';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import useSWR, { useSWRConfig } from 'swr';
+import { unstable_serialize } from 'swr/infinite';
+import { Artifact } from './artifact';
 import { useDataStream } from './data-stream-provider';
+import { Messages } from './messages';
+import { MultimodalInput } from './multimodal-input';
+import { getChatHistoryPaginationKey } from './sidebar-history';
+import { toast } from './toast';
+import type { VisibilityType } from './visibility-selector';
 
 export function Chat({
   id,
@@ -32,7 +32,7 @@ export function Chat({
   session,
   autoResume,
   initialLastContext,
-}: {
+}: Readonly<{
   id: string;
   initialMessages: ChatMessage[];
   initialChatModel: string;
@@ -41,7 +41,7 @@ export function Chat({
   session: Session;
   autoResume: boolean;
   initialLastContext?: LanguageModelUsage;
-}) {
+}>) {
   const { visibilityType } = useChatVisibility({
     chatId: id,
     initialVisibilityType,

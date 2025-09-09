@@ -1,10 +1,9 @@
 'use client';
 
 import { ChevronUp } from 'lucide-react';
-import Image from 'next/image';
 import type { User } from 'next-auth';
-import { signOut, useSession } from 'next-auth/react';
 import { useTheme } from 'next-themes';
+import Image from 'next/image';
 
 import {
   DropdownMenu,
@@ -18,17 +17,18 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { useRouter } from 'next/navigation';
-import { toast } from './toast';
-import { LoaderIcon } from './icons';
+import { useSupabaseSession } from '@/hooks/use-supabase-session';
 import { guestRegex } from '@/lib/constants';
+import { useRouter } from 'next/navigation';
+import { LoaderIcon } from './icons';
+import { toast } from './toast';
 
 export function SidebarUserNav({ user }: { user: User }) {
   const router = useRouter();
-  const { data, status } = useSession();
+  const { session, client, status } = useSupabaseSession();
   const { setTheme, resolvedTheme } = useTheme();
 
-  const isGuest = guestRegex.test(data?.user?.email ?? '');
+  const isGuest = guestRegex.test(session?.user?.email ?? '');
 
   return (
     <SidebarMenu>
@@ -83,7 +83,7 @@ export function SidebarUserNav({ user }: { user: User }) {
               <button
                 type="button"
                 className="w-full cursor-pointer"
-                onClick={() => {
+                onClick={async () => {
                   if (status === 'loading') {
                     toast({
                       type: 'error',
@@ -97,9 +97,8 @@ export function SidebarUserNav({ user }: { user: User }) {
                   if (isGuest) {
                     router.push('/login');
                   } else {
-                    signOut({
-                      redirectTo: '/',
-                    });
+                    await client.auth.signOut();
+                    router.push('/');
                   }
                 }}
               >

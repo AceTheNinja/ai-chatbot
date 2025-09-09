@@ -1,17 +1,18 @@
+import { createClient } from '@/lib/supabase/server';
 import Form from 'next/form';
+import { redirect } from 'next/navigation';
 
-import { signOut } from '@/app/(auth)/auth';
-
-export const SignOutForm = () => {
+export const SignOutForm = async () => {
+  const supabase = await createClient();
+  
   return (
     <Form
       className="w-full"
       action={async () => {
         'use server';
 
-        await signOut({
-          redirectTo: '/',
-        });
+        await supabase.auth.signOut();
+        redirect('/');
       }}
     >
       <button
